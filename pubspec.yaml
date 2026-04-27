@@ -1,0 +1,99 @@
+name: eyes
+description: >
+  Real-time bilingual (English / Arabic) object detection assistant for
+  blind users. TFLite COCO-SSD on a background isolate + flutter_tts
+  with ar-EG voice + Gemini 1.5 Flash for scene description.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # ---- Camera + UI ----
+  camera: ^0.11.0           # CameraController.startImageStream
+
+  # ---- ML inference ----
+  # tflite_flutter loads the .tflite model on a long-lived background
+  # isolate. See lib/services/detector_service.dart.
+  tflite_flutter: ^0.11.0
+  image: ^4.2.0             # YUV / BGRA → RGB conversion in the isolate
+
+  # ---- Speech (bilingual) ----
+  flutter_tts: ^4.2.0       # ar-EG locale, voice fallback chain
+
+  # ---- Haptics ----
+  vibration: ^2.0.0         # proximity warning + UX cues
+
+  # ---- Gemini API ----
+  http: ^1.2.0              # generativelanguage.googleapis.com REST
+
+  cupertino_icons: ^1.0.6
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    # COCO-SSD model + label file. Download the 300×300 quantized
+    # SSD MobileNet v1 from:
+    #   https://www.kaggle.com/models/tensorflow/ssd-mobilenet-v1
+    # Save the .tflite as ssd_mobilenet.tflite and the label file as
+    # labels.txt (80 lines, one COCO class per line).
+    - assets/models/ssd_mobilenet.tflite
+    - assets/models/labels.txt
+
+# =====================================================================
+# Platform-native setup (do these once after `flutter pub get`)
+# =====================================================================
+#
+# ──────────── Android ────────────
+#
+# 1. android/app/build.gradle  — minSdkVersion = 24 (camera plugin
+#    requires it; tflite_flutter is happiest on 24+ as well).
+#
+#    defaultConfig {
+#        minSdkVersion 24
+#        targetSdkVersion 34
+#    }
+#
+# 2. android/app/proguard-rules.pro — keep TFLite ops alive in release:
+#
+#    -keep class org.tensorflow.lite.** { *; }
+#    -keep class com.google.android.gms.tasks.** { *; }
+#
+# 3. AndroidManifest.xml — see android_manifest.xml.snippet in this
+#    folder. Adds CAMERA + INTERNET + VIBRATE permissions and the
+#    <queries> block needed to enumerate TTS engines on Android 11+.
+#
+# ──────────── iOS ────────────
+#
+# 1. ios/Podfile — uncomment `platform :ios, '13.0'` (or higher).
+#    The camera plugin and tflite_flutter both need iOS 13+.
+#
+# 2. ios/Runner/Info.plist — see info_plist.snippet in this folder.
+#    Adds NSCameraUsageDescription and the audio-session entries
+#    that allow speech to play through the silent switch.
+#
+# 3. After `flutter pub get`, run from ios/:
+#       pod install --repo-update
+#
+# ──────────── First run ────────────
+#
+# Verify Arabic voices are installed:
+#   Android: Settings → Languages → Text-to-speech → Google →
+#            Install voice data → Arabic (Egypt).
+#   iOS:     Settings → Accessibility → Spoken Content → Voices →
+#            Arabic → tap "Maged" or "Tarik" to download.
+#
+# Watch the debug console on first launch — TtsService prints a
+# diagnostic line listing which Arabic locales the engine sees:
+#   [tts] ✓ Arabic locales available: ar-EG, ar-SA
+#   [tts]   ar-EG installed: yes

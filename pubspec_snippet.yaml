@@ -1,0 +1,47 @@
+# Add to your existing pubspec.yaml under `dependencies:`
+#
+# Versions current as of April 2026 — bump if newer ones are available.
+# After saving, run: flutter pub get
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # TTS — switches between en-US and ar-EG voices.
+  flutter_tts: ^4.2.0
+
+  # (You'll already have these for the camera + ML pipeline.)
+  camera: ^0.11.0
+  # Pick ONE of the detector packages:
+  tflite_flutter: ^0.11.0           # if you ship the COCO-SSD .tflite yourself
+  google_mlkit_object_detection: ^0.13.0  # if you use ML Kit's built-in model
+
+  # Haptics (the proximity vibration).
+  vibration: ^2.0.0
+
+# ---- iOS notes ----
+# 1. Add to ios/Runner/Info.plist:
+#    <key>NSCameraUsageDescription</key>
+#    <string>This app uses the camera to identify objects for blind users.</string>
+#
+# 2. Arabic voices ship with iOS but may not be downloaded by default.
+#    Settings → Accessibility → Spoken Content → Voices → Arabic →
+#    download "Maged" (Saudi) or "Tarik" (Egyptian) for highest quality.
+#    flutter_tts will pick whichever is installed; the TtsService
+#    voice-selection heuristic in tts_service.dart prefers offline voices.
+#
+# ---- Android notes ----
+# 1. Google TTS handles ar-EG out of the box but the user may need to
+#    install the Arabic voice data on first run:
+#    Settings → System → Languages → Text-to-speech → Google →
+#    Install voice data → Arabic (Egypt).
+#    The TtsService falls back to whatever ar-* voice is installed.
+#
+# 2. AndroidManifest.xml needs:
+#    <uses-permission android:name="android.permission.CAMERA" />
+#    <uses-permission android:name="android.permission.VIBRATE" />
+#    <queries>
+#      <intent>
+#        <action android:name="android.intent.action.TTS_SERVICE" />
+#      </intent>
+#    </queries>
